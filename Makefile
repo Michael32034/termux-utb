@@ -34,7 +34,7 @@ $(BUILD-DIR)/chips.o: $(SRC)/chips.cpp
 
 termux-utb: $(BUILD-DIR)/termux-utb.o $(BUILD-DIR)/ctrlwrapper.o $(BUILD-DIR)/chips.o
 	@echo "  Linking" $(notdir $@)
-	$(LD) $(LDFLAGS)  -o $@ $^ -L./bin/ -lusbuart -lusb-1.0 $(shell pkg-config --libs libusb-1.0) 
+	$(LD) $(LDFLAGS)  -o $@ $^ -L./third-party/Termux-serial-tty/bin/ -lusbuart -lusb-1.0 $(shell pkg-config --libs libusb-1.0) 
 
 install: ./third-party/Termux-serial-tty/libusbuart.so termux-utb
 	mv ./termux-utb "$(HOME)/.local/bin/"
