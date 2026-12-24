@@ -1,8 +1,7 @@
-## termux-avrdude
+## termux-utb
 
-`termux-avrdude` is a wrapper over the original avrdude for compatibility with Termux and also
-a project for collecting problems and their solutions regarding Android-arduino interaction as
-well as tutorials
+`termux-utb` (usb-to-tty bridge) is a userspace compatibility driver that exposes usb devices through a pty
+interface and emulates tty-specific operations required by applications such as `avrdude`.
 
 Most of the code was taken from [Vivek-Kumar-1907 termux-avrdude](https://github.com/Vivek-Kumar-1907/termux-avrdude). I express my gratitude.
 
@@ -18,20 +17,13 @@ Most of the code was taken from [Vivek-Kumar-1907 termux-avrdude](https://github
    pkg i git make clang ndk-sysroot
    ```
 3. ```
-   git clone https://github.com/Michael32034/termux-avrdude
+   git clone https://github.com/Michael32034/termux-utb
    ```
 4. ```
    make config
    ```
 5. ```
-   make install`
+   make install
    ```
 
 ### Using
-
-<!-- First, you need to compile or otherwise obtain a `.hex` file for download. You can use the -->
-<!-- tutorial "". -->
-
-```bash
-termux-avrdude file.hex
-```

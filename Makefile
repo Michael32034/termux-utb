@@ -10,13 +10,13 @@ CPPFLAGS +=     \
 	-Iinclude   \
 	-std=c++14  \
 
-build: ptyserial
+build: termux-utb
 
 ./third-party/Termux-serial-tty/libusbuart.so:
 	$(MAKE) -C ./third-party/Termux-serial-tty/ all
 	mv ./third-party/Termux-serial-tty/bin/libusbuart.so "$(PREFIX)/lib/"
 
-$(BUILD-DIR)/ptyserial.o: $(SRC)/ptyserial.cpp
+$(BUILD-DIR)/termux-utb.o: $(SRC)/termux-utb.cpp
 	@echo "  Compiling" $(notdir $<)
 	@mkdir -p $(BUILD-DIR)
 	$(CXX) $(CPPFLAGS) -c -o $@ $<
@@ -32,18 +32,16 @@ $(BUILD-DIR)/chips.o: $(SRC)/chips.cpp
 	@mkdir -p $(BUILD-DIR)
 	$(CXX) $(CPPFLAGS) -c -o $@ $<
 
-ptyserial: $(BUILD-DIR)/ptyserial.o $(BUILD-DIR)/ctrlwrapper.o $(BUILD-DIR)/chips.o
+termux-utb: $(BUILD-DIR)/termux-utb.o $(BUILD-DIR)/ctrlwrapper.o $(BUILD-DIR)/chips.o
 	@echo "  Linking" $(notdir $@)
 	$(LD) $(LDFLAGS)  -o $@ $^ -L./bin/ -lusbuart -lusb-1.0 $(shell pkg-config --libs libusb-1.0) 
 
-install: ./third-party/Termux-serial-tty/libusbuart.so ptyserial
-	mv ./ptyserial "$(HOME)/.local/bin/"
-	cp ./termux-avrdude "$(HOME)/.local/bin/"
+install: ./third-party/Termux-serial-tty/libusbuart.so termux-utb
+	mv ./termux-utb "$(HOME)/.local/bin/"
 
 uninstall:
 	rm -f "$(PREFIX)/lib/libusbuart.so"
-	rm -f "$(HOME)/.local/bin/ptyserial"
-	rm -f "$(HOME)/.local/bin/termux-avrdude"
+	rm -f "$(HOME)/.local/bin/termux-utb"
 
 config:
 	@echo "Configurating..."
