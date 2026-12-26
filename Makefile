@@ -49,3 +49,7 @@ config:
 	[ -d "./third-party/Termux-serial-tty/" ] || \
 		git clone https://github.com/MarkWllms/Termux-serial-tty third-party/Termux-serial-tty
 	@echo "Success"
+
+clean:
+	rm -f "./termux-utb"
+	rm -rf "./build"
