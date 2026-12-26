@@ -187,15 +187,24 @@ int main(int argc, char** argv) {
 		fprintf(stderr,"Usage: termux-usb -e '%s  <command> [command arguments]' <usb device address>\n",argv[0]);
 		return -1;
 	}
+
 	const char* usb_fd_arg_str = argv[argc-1];
 	int usb_dev_fd = -1;
     try {
         usb_dev_fd = std::stoi(usb_fd_arg_str);
     } catch (const std::invalid_argument& ia) {
-        fprintf(stderr,"Error: Invalid USB file descriptor argument %s. Not a number.\n",usb_fd_arg_str);
+        fprintf(
+            stderr,
+            "Error: Invalid USB file descriptor argument %s. Not a number.\n",
+            usb_fd_arg_str
+        );
         return EXIT_FAILURE;
     } catch (const std::out_of_range& oor) {
-        fprintf(stderr,"Error: USB file descriptor argument %s out of range.\n",usb_fd_arg_str);
+        fprintf(
+            stderr,
+            "Error: USB file descriptor argument %s out of range.\n",
+            usb_fd_arg_str
+        );
         return EXIT_FAILURE;
     }
 
@@ -205,26 +214,26 @@ int main(int argc, char** argv) {
     }
 
 
-  pid_t pid = openpty(&master, &slave, NULL, NULL, NULL);
-  if (pid < 0) {
-	perror("Could not create pty");
-	return EXIT_FAILURE;
-  }
-  std::string home = getenv("HOME");
-  std::string link = home + "/.ptyport";
-  create_symlink(ptsname(master), link);
-// Parent process
-  fprintf(stderr, "PTY created: %s\n", link.c_str());
-
-  chnl.fd_read = master;
-  chnl.fd_write = master;
-
-  context::setloglevel(loglevel_t::error);
-
-  context ctx;
-  int res, status = 0;
-// --- START CLOCAL SETTINGS ---
-// Assuming 'master' is your PTY file descriptor
+    pid_t pid = openpty(&master, &slave, NULL, NULL, NULL);
+    if (pid < 0) {
+      perror("Could not create pty");
+      return EXIT_FAILURE;
+    }
+    
+    const char* home = getenv("HOME");
+    std::string link = std::string(home) + "/.ptyport";
+    create_symlink(ptsname(master), link);
+    fprintf(stderr, "PTY created: %s\n", link.c_str());
+    
+    chnl.fd_read = master;
+    chnl.fd_write = master;
+    
+    context::setloglevel(loglevel_t::error);
+    
+    context ctx;
+    int res, status = 0;
+    // --- START CLOCAL SETTINGS ---
+    // Assuming 'master' is your PTY file descriptor
     struct termios tty;
     if (tcgetattr(master, &tty) == 0) {
         cfmakeraw(&tty);           // The magic bullet: forces pure binary bypass
@@ -238,69 +247,69 @@ int main(int argc, char** argv) {
     } else {
          fprintf(stderr, "Warning: Failed to get PTY attributes.\n");
     }
-      // ==========================================
+    // ==========================================
     // 1. KICK ANDROID OFF THE FTDI CHIP
     // ==========================================
-     struct usbdevfs_ioctl disconnect;
-      disconnect.ifno = 0;
-      disconnect.ioctl_code = USBDEVFS_DISCONNECT;
-      disconnect.data = NULL;
-      if(ioctl(usb_dev_fd, USBDEVFS_IOCTL, &disconnect) < 0){
-         fprintf(stderr, "Detach failed : %s\n", strerror(errno)); 
-      }
-      else{
-         fprintf(stderr, "Kernel driver detached successfully.\n");
-      }
+    struct usbdevfs_ioctl disconnect;
+     disconnect.ifno = 0;
+     disconnect.ioctl_code = USBDEVFS_DISCONNECT;
+     disconnect.data = NULL;
+     if(ioctl(usb_dev_fd, USBDEVFS_IOCTL, &disconnect) < 0){
+        fprintf(stderr, "Detach failed : %s\n", strerror(errno)); 
+     }
+     else{
+        fprintf(stderr, "Kernel driver detached successfully.\n");
+     }
 
-      int iface = 0;
-      if(0){
-      if(ioctl(usb_dev_fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0){
-         fprintf(stderr, "Claim interface: %s\n", strerror(errno));
-      }
-      else{
-         fprintf(stderr, "Interface claimed via ioctl. \n");
-      }
-      }
-      // ==========================================
-     // 2. SETUP SERIAL PARAMS & ATTACH
- // ==========================================
-      usbuart::eia_tia_232_info pi;
-      pi.baudrate = 115200;
-      pi.databits = 8;
-      pi.stopbits = static_cast<usbuart::stop_bits_t>(0);
-      pi.parity  = static_cast<usbuart::parity_t>(0);
-      detect_chip_type(usb_dev_fd); 
-      // Let the library claim the interface naturally! No manual ioctl claims here.
-      res = ctx.attach(usb_dev_fd, (uint8_t)iface, chnl, pi);
-      if (res < 0) {
-          fprintf(stderr, "FATAL: Attach failed with code: %d\n", res);
-      } else {
-           fprintf(stderr, "USB Attached successfully! Bridge is NOW OPEN.\n");
-           FILE* rf = fopen("/data/data/com.termux/files/home/bridge_ready.txt", "w");
-           if(rf){
-               fprintf(rf, "ready\n");
-               fclose(rf);
-           }
-      }
-      // ==========================================
-      // 3. FTDI DTR AUTO-RESET FOR ARDUINO
-      // ==========================================
-      fprintf(stderr, "Triggering FTDI DTR Reset...\n");
-      set_dtr_rts(usb_dev_fd, 0, 0);
-      usleep(100000);
-      set_dtr_rts(usb_dev_fd, 1, 1);
+     int iface = 0;
+     if(0){
+     if(ioctl(usb_dev_fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0){
+        fprintf(stderr, "Claim interface: %s\n", strerror(errno));
+     }
+     else{
+        fprintf(stderr, "Interface claimed via ioctl. \n");
+     }
+     }
+    // ==========================================
+    // 2. SETUP SERIAL PARAMS & ATTACH
+    // ==========================================
+    usbuart::eia_tia_232_info pi;
+    pi.baudrate = 115200;
+    pi.databits = 8;
+    pi.stopbits = static_cast<usbuart::stop_bits_t>(0);
+    pi.parity  = static_cast<usbuart::parity_t>(0);
+    detect_chip_type(usb_dev_fd); 
+    // Let the library claim the interface naturally! No manual ioctl claims here.
+    res = ctx.attach(usb_dev_fd, (uint8_t)iface, chnl, pi);
+    if (res < 0) {
+        fprintf(stderr, "FATAL: Attach failed with code: %d\n", res);
+    } else {
+         fprintf(stderr, "USB Attached successfully! Bridge is NOW OPEN.\n");
+         FILE* rf = fopen("/data/data/com.termux/files/home/bridge_ready.txt", "w");
+         if(rf){
+             fprintf(rf, "ready\n");
+             fclose(rf);
+         }
+    }
+    // ==========================================
+    // 3. FTDI DTR AUTO-RESET FOR ARDUINO
+    // ==========================================
+    fprintf(stderr, "Triggering FTDI DTR Reset...\n");
+    set_dtr_rts(usb_dev_fd, 0, 0);
+    usleep(100000);
+    set_dtr_rts(usb_dev_fd, 1, 1);
 
-      
-      // Setup control socket
-      int sockfd = setup_control_socket();
+    
+    // Setup control socket
+    int sockfd = setup_control_socket();
 
-      // Launch socket listener thread
-      socket_args sargs = { sockfd, usb_dev_fd };
-      pthread_t sock_thread;
-      pthread_create(&sock_thread, NULL, socket_listener, &sargs);
-      
-      fprintf(stderr, "Arduino Reset! Ready for avrdude.\n");
- // ==========================================
+    // Launch socket listener thread
+    socket_args sargs = { sockfd, usb_dev_fd, &terminated };
+    pthread_t sock_thread;
+    pthread_create(&sock_thread, NULL, socket_listener, &sargs);
+    
+    fprintf(stderr, "Arduino Reset! Ready for avrdude.\n");
+    // ==========================================
 
 
 	signal(SIGINT, doexit);
