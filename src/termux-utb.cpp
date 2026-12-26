@@ -22,7 +22,7 @@
  */
 /*
  * This file was taken and modified from termux-avrdude
- * <https://github.com/Vivek-Kumar-1907/termux-avrdude/issues>
+ * <https://github.com/Vivek-Kumar-1907/termux-avrdude>
  */
 
 #include <cstdlib>
@@ -55,6 +55,7 @@
 #endif
 
 
+using namespace usbuart;
 static bool terminated = false;
 
 static void doexit(int signal) {
@@ -166,7 +167,6 @@ void cleanup_symlink(const std::string& link) {
 void show_err(int err) {
 	fprintf(stderr,"err(%d)==%s\n", err, strerror(err));
 }
-using namespace usbuart;
 
 static inline bool is_good(int status) noexcept {
 	return status == status_t::alles_gute;
