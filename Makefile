@@ -32,7 +32,12 @@ $(BUILD-DIR)/chips.o: $(SRC)/chips.cpp
 	@mkdir -p $(BUILD-DIR)
 	$(CXX) $(CPPFLAGS) -c -o $@ $<
 
-termux-utb: $(BUILD-DIR)/termux-utb.o $(BUILD-DIR)/ctrlwrapper.o $(BUILD-DIR)/chips.o
+$(BUILD-DIR)/socket_listener.o: $(SRC)/socket_listener.cpp
+	@echo "  Compiling" $(notdir $<)
+	@mkdir -p $(BUILD-DIR)
+	$(CXX) $(CPPFLAGS) -c -o $@ $<
+
+termux-utb: $(BUILD-DIR)/termux-utb.o $(BUILD-DIR)/ctrlwrapper.o $(BUILD-DIR)/chips.o $(BUILD-DIR)/socket_listener.o
 	@echo "  Linking" $(notdir $@)
 	$(LD) $(LDFLAGS)  -o $@ $^ -L./third-party/Termux-serial-tty/bin/ -lusbuart -lusb-1.0 $(shell pkg-config --libs libusb-1.0) 
 
