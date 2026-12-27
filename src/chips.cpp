@@ -11,15 +11,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <asm-generic/termbits-common.h>
-
-typedef enum {
-    CHIP_FTDI,    // 0403:6001
-    CHIP_CH340,   // 1a86:7523
-    CHIP_CP210X,  // 10c4:ea60
-    CHIP_CDCACM,  //
-    CHIP_UNKNOWN
-} chip_type_t;
-static chip_type_t g_chip = CHIP_UNKNOWN;
+#include "chips.hpp"
 
 void detect_chip_type(int usb_dev_fd) {
     struct usbdevfs_ioctl cmd;

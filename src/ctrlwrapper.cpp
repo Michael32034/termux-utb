@@ -9,8 +9,8 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <linux/usbdevice_fs.h>
-
-#define CONTROL_SOCK "/data/data/com.termux/files/home/.ptyserial.sock"
+#include "ctrlwrapper.hpp"
+#include "chips.hpp"
 
 
 int setup_control_socket() {
@@ -43,16 +43,6 @@ int setup_control_socket() {
     fprintf(stderr, "Control socket ready at %s\n", CONTROL_SOCK);
     return sockfd;
 }
-
-// Detect chip type from VID:PID
-typedef enum {
-    CHIP_FTDI,    // 0403:6001
-    CHIP_CH340,   // 1a86:7523
-    CHIP_CP210X,  // 10c4:ea60
-    CHIP_CDCACM,  //
-    CHIP_UNKNOWN
-} chip_type_t;
-static chip_type_t g_chip = CHIP_UNKNOWN;
 
 void set_dtr_rts_ch340(int usb_dev_fd, int dtr, int rts) {
     struct usbdevfs_ctrltransfer ctrl;
