@@ -25,28 +25,23 @@
  * <https://github.com/Vivek-Kumar-1907/termux-avrdude>
  */
 
+#include <atomic>
 #include <cstdlib>
 #include <string>
 #include <cstdio>
-#include <cstdio>
 #include <cstring>
-#include <signal.h>
-#include <unistd.h>
-#include <stdlib.h>
+#include <csignal>
 #include <pty.h>
-#include <fcntl.h>
-#include <string>
-#include <sys/wait.h>
-#include "usbuart.h"
-
-#include <atomic>
-#include <linux/usbdevice_fs.h>
-#include <sys/ioctl.h>
-#include <termios.h> 
-#include <libusb-1.0/libusb.h>
-#include <sys/socket.h>
+#include <unistd.h>
+#include <termios.h>
 #include <sys/un.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <libusb-1.0/libusb.h>
+#include <linux/usbdevice_fs.h>
 #include <asm-generic/termbits-common.h>
+
+#include "usbuart.h"
 #include "ctrlwrapper.hpp"
 #include "chips.hpp"
 #include "socket_listener.hpp"

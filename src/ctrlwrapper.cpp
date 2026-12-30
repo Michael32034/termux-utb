@@ -5,10 +5,11 @@
 
 #include <cstdio>
 #include <unistd.h>
+#include <sys/un.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
-#include <sys/un.h>
 #include <linux/usbdevice_fs.h>
+
 #include "ctrlwrapper.hpp"
 #include "chips.hpp"
 

@@ -3,20 +3,23 @@
  * <https://github.com/Vivek-Kumar-1907/termux-avrdude/issues>
  */
 
-#include <stdlib.h>
-#include <linux/usbdevice_fs.h>
-#include <sys/ioctl.h>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <termios.h> 
-#include <libusb-1.0/libusb.h>
-#include <sys/socket.h>
 #include <sys/un.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <libusb-1.0/libusb.h>
+#include <linux/usbdevice_fs.h>
 #include <asm-generic/termbits-common.h>
+
 #include "chips.hpp"
 
 void detect_chip_type(int usb_dev_fd) {
     struct usbdevfs_ioctl cmd;
     // Read device descriptor via control transfer
-    uint8_t desc[18];
+    std::uint8_t desc[18];
     struct usbdevfs_ctrltransfer ctrl;
     ctrl.bRequestType = 0x80;  // device to host, standard, device
     ctrl.bRequest = 0x06;      // GET_DESCRIPTOR
@@ -32,8 +35,8 @@ void detect_chip_type(int usb_dev_fd) {
     }
     
     // desc[8:9] = VID, desc[10:11] = PID (little endian)
-    uint16_t vid = desc[8]  | (desc[9]  << 8);
-    uint16_t pid = desc[10] | (desc[11] << 8);
+    std::uint16_t vid = desc[8]  | (desc[9]  << 8);
+    std::uint16_t pid = desc[10] | (desc[11] << 8);
     
     fprintf(stderr, "Detected VID:PID %04X:%04X\n", vid, pid);
     
