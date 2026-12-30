@@ -46,11 +46,6 @@
 #include "chips.hpp"
 #include "socket_listener.hpp"
 
-#define CONTROL_SOCK "/data/data/com.termux/files/home/.ptyserial.sock"
-#ifndef USBDEVFS_DETACH_DRIVER
-#define USBDEVFS_DETACH_DRIVER _IOW('U', 22, struct usbdevfs_ioctl)
-#endif
-
 
 using namespace usbuart;
 
@@ -134,11 +129,6 @@ int main(int argc, char** argv) {
       return EXIT_FAILURE;
     }
     
-    const char* home = getenv("HOME");
-    std::string link = std::string(home) + "/.ptyport";
-    create_symlink(ptsname(master), link);
-    fprintf(stderr, "PTY created: %s\n", link.c_str());
-    
     chnl.fd_read = master;
     chnl.fd_write = master;
     
@@ -198,21 +188,11 @@ int main(int argc, char** argv) {
     if (res < 0) {
         fprintf(stderr, "FATAL: Attach failed with code: %d\n", res);
     } else {
-         fprintf(stderr, "USB Attached successfully! Bridge is NOW OPEN.\n");
-         FILE* rf = fopen("/data/data/com.termux/files/home/bridge_ready.txt", "w");
-         if(rf){
-             fprintf(rf, "ready\n");
-             fclose(rf);
-         }
+        const char* home = getenv("HOME");
+        link = std::string(home) + "/.ptyport";
+        create_symlink(ptsname(master), link);
+        // fprintf(stderr, "USB Attached successfully! Bridge is NOW OPEN.\n");
     }
-    // ==========================================
-    // 3. FTDI DTR AUTO-RESET FOR ARDUINO
-    // ==========================================
-    fprintf(stderr, "Triggering FTDI DTR Reset...\n");
-    set_dtr_rts(usb_dev_fd, 0, 0);
-    usleep(100000);
-    set_dtr_rts(usb_dev_fd, 1, 1);
-
     
     // Setup control socket
     int sockfd = setup_control_socket();
