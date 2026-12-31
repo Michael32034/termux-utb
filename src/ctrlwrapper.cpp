@@ -3,6 +3,7 @@
  * <https://github.com/Vivek-Kumar-1907/termux-avrdude/issues>
  */
 
+#include <iostream>
 #include <cstdio>
 #include <unistd.h>
 #include <sys/un.h>
@@ -12,6 +13,7 @@
 
 #include "ctrlwrapper.hpp"
 #include "chips.hpp"
+#include "utils.hpp"
 
 
 int setup_control_socket() {
@@ -41,7 +43,7 @@ int setup_control_socket() {
         return -1;
     }
     
-    fprintf(stderr, "Control socket ready at %s\n", CONTROL_SOCK);
+    // fprintf(stderr, "Control socket ready at %s\n", CONTROL_SOCK);
     return sockfd;
 }
 
@@ -63,9 +65,9 @@ void set_dtr_rts_ch340(int usb_dev_fd, int dtr, int rts) {
     ctrl.wValue = val;
 
     if (ioctl(usb_dev_fd, USBDEVFS_CONTROL, &ctrl) < 0) {
-        fprintf(stderr, "CH340 modem ctrl failed: %s\n", strerror(errno));
+        LOG << "CH340 modem ctrl failed: " << strerror(errno) << "\n";
     } else {
-        fprintf(stderr, "CH340 DTR=%d RTS=%d (wValue=0x%04X)\n", dtr, rts, val);
+        LOG << "CH340 DTR=" << dtr << " RTS=" << rts << " (wValue=" << val << ")\n";
     }
 }
 
@@ -88,7 +90,7 @@ void set_dtr_rts_cp210x(int usb_dev_fd, int dtr, int rts) {
     ctrl.wValue = val;
     
     if (ioctl(usb_dev_fd, USBDEVFS_CONTROL, &ctrl) < 0) {
-        fprintf(stderr, "CP210x modem ctrl failed: %s\n", strerror(errno));
+        LOG << "CP210x modem ctrl failed: " << strerror(errno) << "\n";
     }
 }
 
@@ -109,7 +111,7 @@ void set_dtr_rts_ftdi(int usb_dev_fd, int dtr, int rts) {
     ctrl.wValue = rts ? 0x0202 : 0x0200;
     ioctl(usb_dev_fd, USBDEVFS_CONTROL, &ctrl);
     
-    fprintf(stderr, "DTR=%d RTS=%d\n", dtr, rts);
+    LOG << "FTDI DTR=" << dtr << " RTS=" << rts << "\n";
 }
 
 void set_dtr_rts_cdcacm(int usb_dev_fd, int dtr, int rts) {
@@ -137,7 +139,6 @@ void set_dtr_rts_cdcacm(int usb_dev_fd, int dtr, int rts) {
 
 // Unified dispatcher
 void set_dtr_rts(int usb_dev_fd, int dtr, int rts) {
-    fprintf(stderr, "DTR=%d RTS=%d\n", dtr, rts);
     switch (g_chip) {
         case CHIP_FTDI:   set_dtr_rts_ftdi(usb_dev_fd, dtr, rts);   break;
         case CHIP_CH340:  set_dtr_rts_ch340(usb_dev_fd, dtr, rts);  break;

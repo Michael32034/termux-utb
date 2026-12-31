@@ -3,6 +3,7 @@
  * <https://github.com/Vivek-Kumar-1907/termux-avrdude/issues>
  */
 
+#include <iostream>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +16,7 @@
 #include <asm-generic/termbits-common.h>
 
 #include "chips.hpp"
+#include "utils.hpp"
 
 void detect_chip_type(int usb_dev_fd) {
     struct usbdevfs_ioctl cmd;
@@ -38,7 +40,7 @@ void detect_chip_type(int usb_dev_fd) {
     std::uint16_t vid = desc[8]  | (desc[9]  << 8);
     std::uint16_t pid = desc[10] | (desc[11] << 8);
     
-    fprintf(stderr, "Detected VID:PID %04X:%04X\n", vid, pid);
+    // fprintf(stderr, "Detected VID:PID %04X:%04X\n", vid, pid);
     
     if      (vid == 0x0403)                    g_chip = CHIP_FTDI;
     // CH340 / CH341 / CH9102
@@ -75,10 +77,10 @@ void detect_chip_type(int usb_dev_fd) {
 
     else {
 
-        fprintf(stderr, "Unknown chip, defaulting to CH340 protocol\n");
+        LOG << "Unknown chip, defaulting to CH340 protocol\n";
         g_chip = CHIP_CH340;
     }
 
     const char* names[] = {"FTDI", "CH340", "CP210X", "CDC-ACM", "UNKNOWN"};
-    fprintf(stderr, "Chip: %s\n", names[g_chip]);
+    LOG << "Chip: %s\n" << names[g_chip];
 }

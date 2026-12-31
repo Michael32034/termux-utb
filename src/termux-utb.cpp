@@ -26,6 +26,7 @@
  */
 
 #include <atomic>
+#include <iostream>
 #include <cstdlib>
 #include <string>
 #include <cstdio>
@@ -45,6 +46,7 @@
 #include "ctrlwrapper.hpp"
 #include "chips.hpp"
 #include "socket_listener.hpp"
+#include "utils.hpp"
 
 
 using namespace usbuart;
@@ -56,37 +58,11 @@ static void doexit(int signal) {
 	terminated = true;
 }
 
-void create_symlink(const char* parent, const std::string& link) {
-    if (!link.empty()) {
-        symlink(parent, link.c_str());
-    }
-}
-
-void cleanup_symlink(const std::string& link) {
-    if (!link.empty()) {
-		fprintf(stderr,"Cleanup: %i\n",1);
-        unlink(link.c_str());
-    }
-}
-
-void show_err(int err) {
-	fprintf(stderr,"err(%d)==%s\n", err, strerror(err));
-}
-
-static inline bool is_good(int status) noexcept {
-	return status == status_t::alles_gute;
-}
-
-static inline bool is_usable(int status) noexcept {
-	return	status == (status_t::usb_dev_ok | status_t::read_pipe_ok)  ||
-			status == (status_t::usb_dev_ok | status_t::write_pipe_ok) ||
-			status ==  status_t::alles_gute;
-}
-
 int main(int argc, char** argv) {
 	channel chnl = bad_channel;
 	int master = -1;
 	int slave = -1;
+	// debug = true;
 
 	if( argc < 2 ) {
 		fprintf(
@@ -136,54 +112,43 @@ int main(int argc, char** argv) {
     
     context ctx;
     int res, status = 0;
-    // --- START CLOCAL SETTINGS ---
-    // Assuming 'master' is your PTY file descriptor
+
     struct termios tty;
     if (tcgetattr(master, &tty) == 0) {
-        cfmakeraw(&tty);           // The magic bullet: forces pure binary bypass
-        tty.c_cflag &= ~CSTOPB;    // 1 stop bit
+        cfmakeraw(&tty);
+        tty.c_cflag &= ~CSTOPB;    // 1 stop bit(default 2)
         tty.c_cflag &= ~CRTSCTS;   // Disable hardware flow control
         tty.c_cflag |= (CLOCAL | CREAD); // Ignore modem controls, enable reading
         tty.c_cc[VMIN]  = 1;       // Block until at least 1 byte is read
         tty.c_cc[VTIME] = 0;       // No read timeout
         tcsetattr(master, TCSANOW, &tty);
-        fprintf(stderr, "PTY configured with CLOCAL (Blind Mode) enabled.\n");
     } else {
          fprintf(stderr, "Warning: Failed to get PTY attributes.\n");
     }
-    // ==========================================
-    // 1. KICK ANDROID OFF THE FTDI CHIP
-    // ==========================================
+    //FIX: Detaching android driver.
     struct usbdevfs_ioctl disconnect;
-     disconnect.ifno = 0;
-     disconnect.ioctl_code = USBDEVFS_DISCONNECT;
-     disconnect.data = NULL;
-     if(ioctl(usb_dev_fd, USBDEVFS_IOCTL, &disconnect) < 0){
-        fprintf(stderr, "Detach failed : %s\n", strerror(errno)); 
-     }
-     else{
-        fprintf(stderr, "Kernel driver detached successfully.\n");
-     }
+    disconnect.ifno = 0;
+    disconnect.ioctl_code = USBDEVFS_DISCONNECT;
+    disconnect.data = NULL;
+    if(ioctl(usb_dev_fd, USBDEVFS_IOCTL, &disconnect) < 0){
+        LOG << "Detach failed : " << strerror(errno) << "\n"; 
+    }
+    else{
+        LOG << "Kernel driver detached successfully.\n"; 
+    }
 
-     int iface = 0;
-     if(0){
-     if(ioctl(usb_dev_fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0){
-        fprintf(stderr, "Claim interface: %s\n", strerror(errno));
-     }
-     else{
-        fprintf(stderr, "Interface claimed via ioctl. \n");
-     }
-     }
-    // ==========================================
-    // 2. SETUP SERIAL PARAMS & ATTACH
-    // ==========================================
+    int iface = 0;
+    // Setup serial params & attach
     usbuart::eia_tia_232_info pi;
     pi.baudrate = 115200;
     pi.databits = 8;
     pi.stopbits = static_cast<usbuart::stop_bits_t>(0);
     pi.parity  = static_cast<usbuart::parity_t>(0);
-    detect_chip_type(usb_dev_fd); 
-    // Let the library claim the interface naturally! No manual ioctl claims here.
+
+    detect_chip_type(usb_dev_fd);
+
+    std::string link;
+
     res = ctx.attach(usb_dev_fd, (uint8_t)iface, chnl, pi);
     if (res < 0) {
         fprintf(stderr, "FATAL: Attach failed with code: %d\n", res);
@@ -191,7 +156,7 @@ int main(int argc, char** argv) {
         const char* home = getenv("HOME");
         link = std::string(home) + "/.ptyport";
         create_symlink(ptsname(master), link);
-        // fprintf(stderr, "USB Attached successfully! Bridge is NOW OPEN.\n");
+        LOG << "USB Attached successfully! Bridge is NOW OPEN.\n"; 
     }
     
     // Setup control socket
@@ -201,9 +166,6 @@ int main(int argc, char** argv) {
     socket_args sargs = { sockfd, usb_dev_fd, &terminated };
     pthread_t sock_thread;
     pthread_create(&sock_thread, NULL, socket_listener, &sargs);
-    
-    fprintf(stderr, "Arduino Reset! Ready for avrdude.\n");
-    // ==========================================
 
 
 	signal(SIGINT, doexit);

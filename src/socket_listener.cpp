@@ -1,9 +1,12 @@
+#include <iostream>
 #include <cstdio>
 #include <unistd.h>
 #include <sys/socket.h>
+
 #include "ctrlwrapper.hpp"
 #include "chips.hpp"
 #include "socket_listener.hpp"
+#include "utils.hpp"
 
 
 void *socket_listener(void* arg) {
@@ -44,7 +47,7 @@ void *socket_listener(void* arg) {
             set_dtr_rts(usb_dev_fd, dtr, rts);
         }
         if (strstr(buf, "RESET_AVR")) {
-            fprintf(stderr, "Chip type: %d (0=FTDI 1=CH340 2=CP210X)\n", g_chip);
+            LOG << "Chip type: " << g_chip << "(0=FTDI 1=CH340 2=CP210X)\n";
             if (g_chip == CHIP_CH340) {
                 set_dtr_rts(usb_dev_fd, 0, 0);
                 usleep(250000);
@@ -62,7 +65,7 @@ void *socket_listener(void* arg) {
                 usleep(50000);
                 set_dtr_rts(usb_dev_fd, 1, 1);
             }
-            fprintf(stderr, "AVR reset done\n");
+            LOG << "AVR reset done\n";
         }
 
         if (strstr(buf, "RESET_ESP32")) {
@@ -72,7 +75,7 @@ void *socket_listener(void* arg) {
             usleep(50000);
             set_dtr_rts(usb_dev_fd, 0, 0);
             usleep(50000);
-            fprintf(stderr, "ESP32 bootloader reset done\n");
+            LOG << "ESP32 bootloader reset done\n";
         }
 
         if (strstr(buf, "RESET_ESP8266")) {
@@ -81,7 +84,7 @@ void *socket_listener(void* arg) {
             set_dtr_rts(usb_dev_fd, 1, 0);
             usleep(100000);
             set_dtr_rts(usb_dev_fd, 0, 1);
-            fprintf(stderr, "ESP8266 bootloader reset done\n");
+            LOG << "ESP8266 bootloader reset done\n";
         }
     }
     
