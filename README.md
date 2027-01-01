@@ -1,7 +1,8 @@
 ## termux-utb
 
-`termux-utb` (usb-to-tty bridge) is a userspace compatibility driver that exposes usb devices through a pty
-interface and emulates tty-specific operations required by applications such as `avrdude`.
+`termux-utb` (usb-to-tty bridge) is a userspace compatibility driver that exposes usb devices
+through a pty interface and emulates tty-specific operations required by applications such as
+`avrdude`.
 
 Most of the code was taken from [Vivek-Kumar-1907 termux-avrdude](https://github.com/Vivek-Kumar-1907/termux-avrdude). I express my gratitude.
 
@@ -27,3 +28,7 @@ Most of the code was taken from [Vivek-Kumar-1907 termux-avrdude](https://github
    ```
 
 ### Using
+
+Example:
+
+1. [Termux Avrdude](https://github.com/Michael32034/termux-avrdude)
